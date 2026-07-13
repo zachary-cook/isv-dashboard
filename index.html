@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISV Business Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ── Header ─────────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, #0b1f3b 0%, #1a3a6b 100%);
+      color: white;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .header-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .header-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+    .header-meta { text-align: right; }
+    .header-status { display: flex; align-items: center; gap: 7px; justify-content: flex-end; font-size: 13px; font-weight: 500; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; animation: blink 2.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .header-updated { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    /* ── Alert banner ───────────────────────── */
+    .alert-banner {
+      background: #fef2f2;
+      border-bottom: 2px solid #f87171;
+      padding: 11px 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-icon { font-size: 17px; flex-shrink: 0; }
+    .alert-label { font-weight: 700; color: #991b1b; font-size: 13px; }
+    .alert-items { font-size: 13px; color: #b91c1c; margin-left: 4px; }
+    .alert-items strong { font-weight: 700; }
+
+    /* ── KPI cards ──────────────────────────── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      padding: 20px 28px 0;
+    }
+    .kpi-card {
+      background: white;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      border-left: 4px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: attr(data-icon);
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 32px;
+      opacity: 0.08;
+    }
+    .kpi-card.c-total   { border-color: #3b82f6; }
+    .kpi-card.c-healthy { border-color: #22c55e; }
+    .kpi-card.c-watch   { border-color: #f59e0b; }
+    .kpi-card.c-critical{ border-color: #ef4444; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; font-weight: 700; }
+    .kpi-value { font-size: 30px; font-weight: 800; margin-top: 5px; color: #0f172a; line-height: 1; }
+    .kpi-card.c-critical .kpi-value { color: #dc2626; }
+    .kpi-sub   { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+
+    /* ── Elapsed bar (shared) ───────────────── */
+    .elapsed-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .elapsed-label { font-size: 11px; color: #64748b; font-weight: 600; white-space: nowrap; }
+    .elapsed-track { flex: 1; height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+    .elapsed-fill  { height: 100%; background: linear-gradient(90deg, #6366f1, #818cf8); border-radius: 4px; }
+    .elapsed-pct   { font-size: 11px; font-weight: 700; color: #6366f1; white-space: nowrap; }
+
+    /* ── Section header ─────────────────────── */
+    .section-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      margin-top: 24px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .section-sub { font-size: 13px; font-weight: 400; color: #94a3b8; }
+
+    /* ── Forecast Section ───────────────────── */
+    .forecast-section {
+      padding: 4px 28px 0;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .fcast-left {
+      background: white;
+      border-radius: 10px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      border-left: 4px solid #6366f1;
+    }
+    .fcast-hero-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; font-weight: 700; }
+    .fcast-hero-value { font-size: 30px; font-weight: 800; color: #0f172a; line-height: 1; margin-top: 5px; }
+    .fcast-hero-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .fcast-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .fcast-stat { background: #f8fafc; border-radius: 7px; padding: 10px 12px; }
+    .fcast-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 700; }
+    .fcast-stat-val { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    .fcast-stat-note { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .fcast-note { font-size: 11px; color: #94a3b8; margin-top: 12px; font-style: italic; }
+    .fcast-right {
+      background: white;
+      border-radius: 10px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .fcast-right-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; font-weight: 700; margin-bottom: 16px; }
+    .fcast-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .fcast-bar-row:last-child { margin-bottom: 0; }
+    .fcast-bar-label { font-size: 12px; font-weight: 600; color: #334155; width: 68px; flex-shrink: 0; }
+    .fcast-bar-track { flex: 1; height: 28px; background: #f1f5f9; border-radius: 5px; overflow: hidden; }
+    .fcast-bar-val { font-size: 12px; font-weight: 700; color: #475569; width: 90px; text-align: right; flex-shrink: 0; }
+
+    /* ── Territory Section ──────────────────── */
+    .territory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .region-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      border-top: 3px solid #e2e8f0;
+    }
+    .rc-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
+    .rc-ptd { font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1; }
+    .rc-ptd-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .rc-divider { height: 1px; background: #f1f5f9; margin: 10px 0; }
+    .rc-proj { font-size: 13px; font-weight: 700; color: #475569; }
+    .rc-delta { font-size: 12px; font-weight: 700; margin-top: 3px; }
+    .rc-share { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .rc-spark { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 12px; }
+    .rc-spark-labels { display: flex; gap: 3px; margin-top: 3px; }
+    .rc-spark-lbl { flex: 1; font-size: 8px; color: #94a3b8; text-align: center; }
+    .delta-mod { color: #b45309; font-weight: 600; }
+
+    /* ── Main ───────────────────────────────── */
+    .main { padding: 22px 28px 50px; }
+
+    .filter-row { display: flex; gap: 6px; }
+    .filter-btn {
+      padding: 5px 13px;
+      border-radius: 20px;
+      border: 1.5px solid #e2e8f0;
+      background: white;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #475569;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: #94a3b8; }
+    .filter-btn.active { background: #0b1f3b; color: white; border-color: #0b1f3b; }
+
+    /* ── Table ──────────────────────────────── */
+    .table-wrap {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: #f8fafc;
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      font-weight: 700;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { background: #f0f4f8; color: #334155; }
+    thead th.sorted { color: #0b1f3b; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc !important; }
+    tbody td { padding: 10px 14px; vertical-align: middle; }
+
+    tbody tr.critical { background: #fff8f8; }
+    tbody tr.watch    { background: #fffdf4; }
+    tbody tr.healthy  { background: #f7fdf9; }
+
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+    }
+    .tb-critical { background: #fef2f2; color: #dc2626; }
+    .tb-watch    { background: #fffbeb; color: #b45309; }
+    .tb-healthy  { background: #f0fdf4; color: #166534; }
+
+    .score-wrap { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+    .score-num { font-weight: 700; font-size: 15px; width: 36px; display: inline-block; text-align: right; color: #0f172a; }
+    .score-track { width: 80px; height: 8px; background: #e2e8f0; border-radius: 5px; overflow: hidden; flex-shrink: 0; }
+    .score-fill { height: 100%; border-radius: 5px; }
+    .critical .score-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .watch    .score-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .healthy  .score-fill { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+    .pos  { color: #16a34a; font-weight: 600; }
+    .neg  { color: #dc2626; font-weight: 600; }
+    .zero { color: #94a3b8; }
+
+    .rflag {
+      display: inline-block; margin-left: 6px;
+      font-size: 10px; background: #fffbeb; color: #92400e;
+      padding: 1px 5px; border-radius: 3px; font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .risk-wrap { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .risk-num { font-size: 13px; font-weight: 600; width: 33px; text-align: right; }
+    .risk-track { width: 44px; height: 5px; background: #e2e8f0; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+    .risk-fill  { height: 100%; border-radius: 3px; }
+    .rh .risk-fill { background: #ef4444; }
+    .rm .risk-fill { background: #f59e0b; }
+    .rl .risk-fill { background: #22c55e; }
+
+    .seg-name { font-weight: 600; color: #0f172a; }
+    .si { margin-left: 3px; opacity: 0.4; font-size: 10px; }
+    .sorted .si { opacity: 1; }
+    .empty-row td { text-align: center; padding: 36px; color: #94a3b8; font-size: 14px; }
+
+    /* ── Tableau links ───────────────────────── */
+    .links-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .t-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px;
+      background: white; border: 1.5px solid #e2e8f0; border-radius: 8px;
+      text-decoration: none; font-size: 13px; font-weight: 500; color: #334155;
+      transition: all 0.15s;
+    }
+    .t-link:hover { border-color: #0b1f3b; color: #0b1f3b; background: #f0f5ff; }
+    .t-link-icon { font-size: 15px; }
+    .t-link-sub { font-size: 11px; color: #94a3b8; }
+
+    /* ── Footer ─────────────────────────────── */
+    footer {
+      text-align: center; padding: 20px 28px;
+      font-size: 12px; color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* ── Responsive ─────────────────────────── */
+    @media (max-width: 1200px) {
+      .forecast-section { grid-template-columns: 1fr; }
+      .territory-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 1100px) {
+      .kpi-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .territory-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-row, .main, .forecast-section { padding-left: 12px; padding-right: 12px; }
+      .header { padding: 12px; flex-direction: column; gap: 8px; }
+      .header-meta { text-align: left; }
+      .territory-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── Tab Navigation ─────────────────────────────────────── */
+    .tab-nav {
+      display: flex; padding: 0 28px; background: white;
+      border-bottom: 2px solid #e2e8f0; margin-top: 4px;
+    }
+    .tab-btn {
+      padding: 12px 22px; font-size: 14px; font-weight: 600; color: #64748b;
+      background: none; border: none; border-bottom: 3px solid transparent;
+      margin-bottom: -2px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .tab-btn:hover { color: #334155; }
+    .tab-btn.active { color: #0b1f3b; border-bottom-color: #4f46e5; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Stacked trend chart ─────────────────────────────────── */
+    .trend-wrap { padding: 0 28px; }
+    .trend-chart-bars { display: flex; align-items: flex-end; gap: 16px; height: 180px; padding: 8px 0 0; }
+    .trend-qgrp { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+    .trend-stack { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 0 0; overflow: hidden; }
+    .trend-seg { width: 100%; cursor: default; }
+    .trend-qlabel { font-size: 12px; color: #64748b; font-weight: 600; }
+    .trend-qtotal { font-size: 12px; color: #0f172a; font-weight: 700; }
+    .trend-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+    .trend-legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #334155; }
+    .trend-legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ── QoQ table ───────────────────────────────────────────── */
+    .qoq-wrap { overflow-x: auto; margin: 0 28px; }
+    .qoq-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .qoq-table th {
+      padding: 8px 14px; text-align: right; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.5px; color: #64748b; font-weight: 700;
+      border-bottom: 2px solid #e2e8f0; white-space: nowrap;
+    }
+    .qoq-table th:first-child { text-align: left; }
+    .qoq-table td { padding: 9px 14px; text-align: right; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    .qoq-table td:first-child { text-align: left; }
+    .team-name-cell { font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+    .team-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .qoq-table .ptd-val { color: #4f46e5; font-weight: 700; }
+    .qoq-table tfoot td { font-weight: 700; color: #0f172a; background: #f8fafc; border-top: 2px solid #e2e8f0; border-bottom: none; }
+
+    /* ── CFQ Forecast Tab ────────────────────────────────────── */
+    .cfq-header { padding: 20px 28px 12px; display: flex; align-items: baseline; gap: 8px; }
+    .cfq-header-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .cfq-header-sub { font-size: 13px; color: #94a3b8; }
+    .cfq-summary { display: flex; gap: 14px; padding: 0 28px 20px; flex-wrap: wrap; }
+    .cfq-sum-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 18px; min-width: 140px; flex: 1; }
+    .cfq-sum-label { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .cfq-sum-value { font-size: 20px; font-weight: 700; color: #0f172a; }
+    .cfq-sum-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .cfq-table-wrap { padding: 0 28px 28px; overflow-x: auto; }
+    .cfq-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cfq-table thead th { padding: 8px 12px; background: #f1f5f9; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; text-align: right; border-bottom: 2px solid #e2e8f0; }
+    .cfq-table thead th:first-child { text-align: left; }
+    .cfq-table tbody tr { transition: background 0.1s; }
+    .cfq-table tbody tr:hover { background: #f8fafc; }
+    .cfq-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; text-align: right; color: #334155; }
+    .cfq-table td:first-child { text-align: left; }
+    .cfq-team-row td { font-weight: 700; background: #fafafa; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
+    .cfq-team-row:hover td { background: #f1f5f9 !important; }
+    .cfq-sub-row td { font-size: 12.5px; color: #64748b; }
+    .cfq-sub-row td:first-child { padding-left: 36px; }
+    .cfq-team-name { display: flex; align-items: center; gap: 8px; }
+    .cfq-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cfq-expand-icon { font-size: 10px; color: #94a3b8; margin-left: 4px; transition: transform 0.2s; display: inline-block; }
+    .cfq-table tfoot td { font-weight: 700; color: #0f172a; background: #f1f5f9; border-top: 2px solid #cbd5e1; border-bottom: none; padding: 10px 12px; }
+    .cfq-pct-bar-wrap { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .cfq-pct-bar-track { width: 60px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+    .cfq-pct-bar-fill { height: 100%; border-radius: 3px; }
+    .cfq-pct-val { font-size: 12px; font-weight: 600; min-width: 38px; text-align: right; }
+    .cfq-delta-pos { color: #10b981; }
+    .cfq-delta-neg { color: #ef4444; }
+    .cfq-delta-zero { color: #94a3b8; }
+    .cfq-null { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     DATA BLOCK — Replaced by ISV BI Agent on each scheduled run.
+     Do not edit this block manually.
+     ═══════════════════════════════════════════════════════════════ -->
+<script id="isv-data-block">
+const DATA = {
+  lastUpdated: "July 13, 2026 · 9:51 AM CT",
+  qElapsed: 80,
+  qPacing: null,
+  acvIN: 28674876,
+  acvByQuarter: [
+    { fq: "Q3 FY26", total: 55448161, amerPaaS: 16036873, amerApps: 25974100, intl: 6901759, japan: 1354895, scaleOps: 2946082, stp: 1841646, launch: 378195, bd: 14610 },
+    { fq: "Q4 FY26", total: 64863446, amerPaaS: 23691985, amerApps: 20785494, intl: 11151776, japan: 1859759, scaleOps: 3283444, stp: 2417373, launch: 1605851, bd: 67765 },
+    { fq: "Q1 FY27", total: 41604197, amerPaaS: 14448594, amerApps: 13963425, intl: 5540377, japan: 2480358, scaleOps: 2082874, stp: 1448729, launch: 901862, bd: 737978 },
+    { fq: "Q2 FY27", total: 28674876, amerPaaS: 10521257, amerApps: 8873842, intl: 4516189, japan: 1471100, scaleOps: 1372621, stp: 892984, launch: 518795, bd: 508088, ptd: true }
+  ],
+  totalNNAOV12mo: 46655747,
+  totalPartners: 1978,
+  segments: [
+    { name: "INTL BD", score: 0.0, nnaov12: 4944, nnaov6: 6726, aov: 9971, partners: 3, atRisk: 1.00 },
+    { name: "Data & AI", score: 0.6, nnaov12: -88768, nnaov6: 472500, aov: 478420, partners: 8, atRisk: 1.00 },
+    { name: "SCALE OPS AMER", score: 16.8, nnaov12: -4393337, nnaov6: -3394760, aov: 20027831, partners: 493, atRisk: 0.80 },
+    { name: "AMER Launch", score: 29.0, nnaov12: 1541982, nnaov6: 1279785, aov: 2115590, partners: 81, atRisk: 0.73 },
+    { name: "SCALE OPS OTHER", score: 40.3, nnaov12: -76297, nnaov6: -22633, aov: 198848, partners: 19, atRisk: 0.74 },
+    { name: "AMER BD", score: 40.5, nnaov12: 697970, nnaov6: 725035, aov: 2770569, partners: 22, atRisk: 0.91 },
+    { name: "SCALE OPS EMEA", score: 44.5, nnaov12: -319420, nnaov6: -190816, aov: 4488602, partners: 196, atRisk: 0.81 },
+    { name: "Other/Inactive", score: 46.6, nnaov12: -648403, nnaov6: -685, aov: 171584, partners: 15, atRisk: 1.00 },
+    { name: "AMER Key", score: 47.5, nnaov12: 268254, nnaov6: -844273, aov: 64181895, partners: 18, atRisk: 0.61 },
+    { name: "Strategic & Service Apps", score: 49.3, nnaov12: 1597545, nnaov6: -3134292, aov: 196592303, partners: 63, atRisk: 0.52 },
+    { name: "SCALE OPS APAC", score: 49.6, nnaov12: -72587, nnaov6: -10786, aov: 1051144, partners: 81, atRisk: 0.72 },
+    { name: "Reg Industries", score: 57.9, nnaov12: 4979432, nnaov6: 7185591, aov: 238105161, partners: 40, atRisk: 0.38 },
+    { name: "Platform & Digital Apps", score: 60.5, nnaov12: 2678678, nnaov6: 668377, aov: 36115029, partners: 64, atRisk: 0.47 },
+    { name: "INTL Launch", score: 60.8, nnaov12: 1432856, nnaov6: 959828, aov: 2334311, partners: 55, atRisk: 0.45 },
+    { name: "Sales Apps", score: 61.6, nnaov12: 10836259, nnaov6: 952393, aov: 81953073, partners: 102, atRisk: 0.42 },
+    { name: "SCALE OPS In Market", score: 62.9, nnaov12: 3068863, nnaov6: 1015385, aov: 33809466, partners: 343, atRisk: 0.59 },
+    { name: "Horizontal", score: 63.7, nnaov12: 4563436, nnaov6: 1878011, aov: 104718320, partners: 67, atRisk: 0.39 },
+    { name: "PaaS", score: 65.7, nnaov12: 6413984, nnaov6: 2673174, aov: 63372958, partners: 58, atRisk: 0.22 },
+    { name: "Apps", score: 71.3, nnaov12: 7365516, nnaov6: 3517168, aov: 44045416, partners: 88, atRisk: 0.34 },
+    { name: "JAPAN", score: 72.4, nnaov12: 2935012, nnaov6: 2007262, aov: 26070736, partners: 149, atRisk: 0.53 },
+    { name: "STP", score: 79.8, nnaov12: 3866008, nnaov6: 1020371, aov: 20285065, partners: 11, atRisk: 0.82 },
+    { name: "SCALE OPS JP", score: 100.0, nnaov12: 3820, nnaov6: 0, aov: 11725, partners: 2, atRisk: 0.50 }
+  ],
+  cfqForecast: {
+    snappedDate: "July 13, 2026",
+    totalTarget: 36481630,
+    totalFc:     36222743,
+    totalCommit: 29769171,
+    totalBC:     45967415,
+    teams: [
+      { key: "amerPaaS", label: "AMER PaaS", color: "#4f46e5",
+        fc: 14639643, commit: 12520386, bc: 17708417, target: 14927304, ptd: 4973809, fcDelta: 55500,
+        subs: [
+          { label: "Horizontal",     fc: 4510887, commit: 4025124, bc: 5532247, target: 5058104, ptd: 1695446, fcDelta: 55500 },
+          { label: "Reg Industries", fc: 7156928, commit: 6175434, bc: 8589170, target: 7218200, ptd: 2159488, fcDelta: 0 },
+          { label: "AMER Key",       fc: 2971828, commit: 2319828, bc: 3587000, target: 2651000, ptd: 1118875, fcDelta: 0 }
+        ]
+      },
+      { key: "amerApps", label: "AMER Apps", color: "#7c3aed",
+        fc: 14454601, commit: 11310544, bc: 18684998, target: 13722902, ptd: 4335824, fcDelta: -16908,
+        subs: [
+          { label: "Strategic & Svc", fc: 7971600, commit: 6815500, bc: 9975500,  target: 9362481, ptd: 2744475, fcDelta: 40360 },
+          { label: "Sales Apps",      fc: 3908884, commit: 3036627, bc: 4770813,  target: 3140630, ptd: 1093680, fcDelta: -57000 },
+          { label: "Platform & Dig",  fc: 2574117, commit: 1458417, bc: 3938685,  target: 1219791, ptd: 497669,  fcDelta: -268 }
+        ]
+      },
+      { key: "intl", label: "INTL", color: "#0ea5e9",
+        fc: 6228499, commit: 5238241, bc: 8574000, target: 6771903, ptd: 2125898, fcDelta: -31056,
+        subs: [
+          { label: "Apps", fc: 3268500, commit: 2812000, bc: 4348000, target: 2954380, ptd: 987403,  fcDelta: 7000 },
+          { label: "PaaS", fc: 2959999, commit: 2426241, bc: 4226000, target: 3817523, ptd: 1138495, fcDelta: -38056 }
+        ]
+      },
+      { key: "stp", label: "STP", color: "#f59e0b",
+        fc: 900000, commit: 700000, bc: 1000000, target: 1059521, ptd: 218353, fcDelta: 0,
+        subs: [
+          { label: "STP", fc: 900000, commit: 700000, bc: 1000000, target: 1059521, ptd: 218353, fcDelta: 0 }
+        ]
+      },
+      { key: "japan", label: "Japan", color: "#e11d48",
+        fc: null, commit: null, bc: null, target: null, ptd: 641945, fcDelta: null,
+        subs: [
+          { label: "JAPAN", fc: null, commit: null, bc: null, target: null, ptd: 641945, fcDelta: null }
+        ]
+      },
+      { key: "scaleOps", label: "Scale Ops", color: "#10b981",
+        fc: 95968, commit: 72254, bc: 126326, target: null, ptd: 608184, fcDelta: 0,
+        subs: [
+          { label: "In Market", fc: 95968, commit: 72254, bc: 126326, target: null, ptd: 512791, fcDelta: 0 },
+          { label: "AMER",      fc: null,  commit: null,  bc: null,   target: null, ptd: 52002,  fcDelta: null },
+          { label: "EMEA",      fc: null,  commit: null,  bc: null,   target: null, ptd: 29944,  fcDelta: null },
+          { label: "APAC",      fc: null,  commit: null,  bc: null,   target: null, ptd: 11727,  fcDelta: null },
+          { label: "OTHER",     fc: null,  commit: null,  bc: null,   target: null, ptd: 1720,   fcDelta: null }
+        ]
+      },
+      { key: "launch", label: "Launch", color: "#06b6d4",
+        fc: 81000, commit: 71000, bc: 185000, target: null, ptd: 197258, fcDelta: 0,
+        subs: [
+          { label: "AMER Launch", fc: 71000, commit: 71000, bc: 160000, target: null, ptd: 134571, fcDelta: 0 },
+          { label: "INTL Launch", fc: 10000, commit: null,  bc: 25000,  target: null, ptd: 62687,  fcDelta: 0 }
+        ]
+      },
+      { key: "bd", label: "BD", color: "#8b5cf6",
+        fc: 2178571, commit: 328571, bc: 3631691, target: null, ptd: 272802, fcDelta: 33635,
+        subs: [
+          { label: "AMER BD",   fc: 1621571, commit: 328571, bc: 2209691, target: null, ptd: 269703, fcDelta: 33635 },
+          { label: "Data & AI", fc: 557000,  commit: 0,      bc: 1422000, target: null, ptd: 0,      fcDelta: 0 },
+          { label: "INTL BD",   fc: null,    commit: null,   bc: null,    target: null, ptd: 3099,   fcDelta: null }
+        ]
+      }
+    ]
+  }
+};
+</script>
+<!-- ═══════════════════════════════════════ END DATA BLOCK ══════ -->
+
+<!-- Header -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">📊</div>
+    <div>
+      <div class="header-title">ISV Business Dashboard</div>
+      <div class="header-sub">Lisa Eisenberg · SVP ISV Sales · Global Partner Organization</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span id="hdr-status"></span>
+    </div>
+    <div class="header-updated">Last updated: <span id="hdr-updated"></span></div>
+  </div>
+</header>
+
+<!-- Alert banner (injected if criticals exist) -->
+<div id="alert-banner"></div>
+
+<!-- KPI cards -->
+<div class="kpi-row" id="kpi-row"></div>
+
+<!-- Tab Navigation -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="perf">Territory Performance</button>
+  <button class="tab-btn" data-tab="health">Partner Health</button>
+  <button class="tab-btn" data-tab="cfq">CFQ Forecast</button>
+</nav>
+
+<!-- Tab 1: Territory Performance -->
+<div id="tab-perf" class="tab-content active">
+
+  <!-- Forecast section header -->
+  <div id="forecast-hdr" style="padding:20px 28px 6px;display:flex;align-items:baseline;gap:6px"></div>
+
+  <!-- Forecast + 4-quarter trend -->
+  <div class="forecast-section" id="forecast-section"></div>
+
+  <!-- Team cards -->
+  <div class="main">
+    <div id="territory-section"></div>
+
+    <!-- Stacked trend chart + QoQ table -->
+    <div id="territory-enhanced"></div>
+  </div>
+
+</div><!-- /tab-perf -->
+
+<!-- Tab 2: Partner Health -->
+<div id="tab-health" class="tab-content">
+  <div class="main">
+
+    <!-- NNAOV Health table -->
+    <div class="section-hd">
+      <div class="section-title">NNAOV Health by Segment &nbsp;<span class="section-sub">· all 22 segments</span></div>
+      <div class="filter-row" id="filter-row">
+        <button class="filter-btn active" data-f="all">All 22</button>
+        <button class="filter-btn" data-f="critical">🔴 Critical</button>
+        <button class="filter-btn" data-f="watch">🟡 Watch</button>
+        <button class="filter-btn" data-f="healthy">🟢 Healthy</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="tbl-head">
+          <tr>
+            <th data-col="tier">Tier <span class="si"></span></th>
+            <th data-col="name">Segment <span class="si"></span></th>
+            <th data-col="score" class="sorted">Health Score <span class="si">▲</span></th>
+            <th data-col="nnaov12">NNAOV 12mo <span class="si"></span></th>
+            <th data-col="nnaov6">NNAOV 6mo <span class="si"></span></th>
+            <th data-col="aov">End AOV <span class="si"></span></th>
+            <th data-col="partners">Partners <span class="si"></span></th>
+            <th data-col="atRisk">At Risk <span class="si"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Tableau Links -->
+    <div class="section-hd" style="margin-top:32px">
+      <div class="section-title">📈 Tableau Dashboards</div>
+      <div style="font-size:12px;color:#94a3b8">* RLS-gated views unlock with Lisa's PAT</div>
+    </div>
+    <div class="links-grid">
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/ISVGlobalPerformanceDash/ISVOverview" target="_blank">
+        <span class="t-link-icon">🌐</span>
+        <div><div class="t-link-label">ISV Overview</div><div class="t-link-sub">Quarter pacing *</div></div>
+      </a>
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/ISVGlobalPerformanceDash/TerritoryPerformance" target="_blank">
+        <span class="t-link-icon">🗺️</span>
+        <div><div class="t-link-label">Territory Performance</div><div class="t-link-sub">Team breakdown *</div></div>
+      </a>
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/ISVGlobalPerformanceDash/Forecast" target="_blank">
+        <span class="t-link-icon">📉</span>
+        <div><div class="t-link-label">Forecast</div><div class="t-link-sub">Pipeline & commit *</div></div>
+      </a>
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/ISVGlobalPerformanceDash/ACVTakeOffLanding" target="_blank">
+        <span class="t-link-icon">✈️</span>
+        <div><div class="t-link-label">ACV Take-Off & Landing</div><div class="t-link-sub">Ramp analysis *</div></div>
+      </a>
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/ISVGlobalPerformanceDash/ISVAOVAttrition" target="_blank">
+        <span class="t-link-icon">🔄</span>
+        <div><div class="t-link-label">AOV &amp; Attrition</div><div class="t-link-sub">Churn signals *</div></div>
+      </a>
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/ISVGlobalPerformanceDash/ISVRenewals" target="_blank">
+        <span class="t-link-icon">📋</span>
+        <div><div class="t-link-label">ISV Renewals</div><div class="t-link-sub">Renewal health *</div></div>
+      </a>
+      <a class="t-link" href="https://prod-uswest-c.online.tableau.com/#/site/salesforce/views/PartnerHealthMVP/NNAOVHealth" target="_blank">
+        <span class="t-link-icon">❤️</span>
+        <div><div class="t-link-label">NNAOV Health (source)</div><div class="t-link-sub">Partner Health [MVP]</div></div>
+      </a>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /tab-health -->
+
+<!-- Tab 3: CFQ Forecast -->
+<div id="tab-cfq" class="tab-content">
+  <div class="cfq-header">
+    <span class="cfq-header-title">CFQ Forecast</span>
+    <span class="cfq-header-sub">· Q2 FY27 · Snapped <span id="cfq-snapped-date"></span> · Quota teams only for targets</span>
+  </div>
+  <div class="cfq-summary" id="cfq-summary"></div>
+  <div class="cfq-table-wrap">
+    <div id="cfq-content"></div>
+  </div>
+</div><!-- /tab-cfq -->
+
+<footer>
+  Data sourced from Tableau Partner Health [MVP] &amp; ISV Global Performance Dash
+  &nbsp;·&nbsp; Refreshed daily by ISV BI Agent 🤖
+  &nbsp;·&nbsp; <a href="https://prod-uswest-c.online.tableau.com" target="_blank" style="color:inherit">prod-uswest-c.online.tableau.com</a>
+</footer>
+
+<script>
+/* ── Helpers ────────────────────────────────────────────── */
+function fmtM(v) {
+  if (v === null || v === undefined) return '—';
+  const abs = Math.abs(v);
+  let s;
+  if (abs >= 1e6)      s = '$' + (abs / 1e6).toFixed(1) + 'M';
+  else if (abs >= 1e3) s = '$' + Math.round(abs / 1e3) + 'K';
+  else                 s = '$' + Math.round(abs);
+  return s;
+}
+function fmtNNAOV(v) {
+  if (v === null || v === undefined) return '—';
+  const abs = Math.abs(v);
+  let s;
+  if (abs >= 1e6)      s = '$' + (abs / 1e6).toFixed(1) + 'M';
+  else if (abs >= 1e3) s = '$' + Math.round(abs / 1e3) + 'K';
+  else                 s = '$' + Math.round(abs);
+  return (v < 0 ? '-' : '+') + s;
+}
+function fmtAOV(v) {
+  if (!v) return '—';
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+  if (v >= 1e3) return '$' + Math.round(v / 1e3) + 'K';
+  return '$' + Math.round(v);
+}
+function tier(score) {
+  return score < 30 ? 'critical' : score < 60 ? 'watch' : 'healthy';
+}
+function tierBadge(t) {
+  if (t === 'critical') return '<span class="tier-badge tb-critical">🔴 Critical</span>';
+  if (t === 'watch')    return '<span class="tier-badge tb-watch">🟡 Watch</span>';
+  return                       '<span class="tier-badge tb-healthy">🟢 Healthy</span>';
+}
+function nCls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero'; }
+function deltaCls(pct) { return pct >= 0 ? 'pos' : pct >= -25 ? 'delta-mod' : 'neg'; }
+function sign(n) { return n > 0 ? '+' : ''; }
+
+/* ── State ──────────────────────────────────────────────── */
+let sortCol = 'score', sortDir = 1, activeFilter = 'all';
+
+/* ── Boot ───────────────────────────────────────────────── */
+document.getElementById('hdr-updated').textContent = DATA.lastUpdated;
+
+const criticals = DATA.segments.filter(s => tier(s.score) === 'critical');
+const watches   = DATA.segments.filter(s => tier(s.score) === 'watch');
+const healthys  = DATA.segments.filter(s => tier(s.score) === 'healthy');
+
+document.getElementById('hdr-status').textContent =
+  criticals.length + ' Critical · ' + watches.length + ' Watch · ' + healthys.length + ' Healthy';
+
+/* Alert banner */
+if (criticals.length) {
+  const b = document.getElementById('alert-banner');
+  b.className = 'alert-banner';
+  b.innerHTML = `<span class="alert-icon">🚨</span>
+    <span class="alert-label">${criticals.length} Critical Segment${criticals.length > 1 ? 's' : ''}</span>
+    <span class="alert-items">— ${criticals.map(s =>
+      `<strong>${s.name}</strong> (Score&nbsp;${s.score})`).join(' &nbsp;·&nbsp; ')}</span>`;
+}
+
+/* ── KPI cards ──────────────────────────────────────────── */
+(function buildKPI() {
+  const q = DATA.acvByQuarter;
+  const latest = q[q.length - 1];
+  const elapsed = DATA.qElapsed / 100;
+  const q2proj = Math.round(latest.total / elapsed);
+
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi-card c-total" data-icon="💰">
+      <div class="kpi-label">Portfolio NNAOV 12mo</div>
+      <div class="kpi-value">$${(DATA.totalNNAOV12mo / 1e6).toFixed(1)}M</div>
+      <div class="kpi-sub">${DATA.totalPartners.toLocaleString()} active partners</div>
+    </div>
+    <div class="kpi-card c-healthy" data-icon="✅">
+      <div class="kpi-label">Healthy Segments</div>
+      <div class="kpi-value">${healthys.length} <span style="font-size:17px;color:#94a3b8;font-weight:500">/ 22</span></div>
+      <div class="kpi-sub">Score ≥ 60 &nbsp;·&nbsp; ${Math.round(healthys.length / 22 * 100)}% of portfolio</div>
+    </div>
+    <div class="kpi-card c-watch" data-icon="👀">
+      <div class="kpi-label">Watch List</div>
+      <div class="kpi-value">${watches.length} <span style="font-size:17px;color:#94a3b8;font-weight:500">/ 22</span></div>
+      <div class="kpi-sub">Score 30–59 &nbsp;·&nbsp; needs monitoring</div>
+    </div>
+    <div class="kpi-card c-critical" data-icon="🚨">
+      <div class="kpi-label">Critical</div>
+      <div class="kpi-value">${criticals.length} <span style="font-size:17px;color:#94a3b8;font-weight:500">/ 22</span></div>
+      <div class="kpi-sub">${criticals.map(s => s.name).join(', ')}</div>
+    </div>
+    <div class="kpi-card" style="border-left-color:#6366f1" data-icon="💸">
+      <div class="kpi-label">Q2 FY27 ACV IN</div>
+      <div class="kpi-value" style="color:#4f46e5">$${(DATA.acvIN / 1e6).toFixed(1)}M</div>
+      <div class="kpi-sub">~${fmtM(q2proj)} proj &nbsp;·&nbsp; ${DATA.qElapsed}% elapsed</div>
+    </div>`;
+})();
+
+/* ── Forecast Section ───────────────────────────────────── */
+function buildForecastSection() {
+  const q = DATA.acvByQuarter;
+  const latest = q[q.length - 1];   // Q2 FY27 PTD
+  const prev   = q[q.length - 2];   // Q1 FY27
+  const elapsed = DATA.qElapsed / 100;
+  const proj   = Math.round(latest.total / elapsed);
+  const peak   = Math.max(...q.map(x => x.total));
+
+  const vsQ1Pct   = Math.round((proj - prev.total) / prev.total * 100);
+  const vsPeakPct = Math.round((proj - peak) / peak * 100);
+
+  /* Forecast section header */
+  document.getElementById('forecast-hdr').innerHTML = `
+    <span style="font-size:14px;font-weight:700;color:#0f172a">Q2 FY27 Forecast</span>
+    <span style="font-size:13px;color:#94a3b8">· ${DATA.qElapsed}% of quarter elapsed &nbsp;·&nbsp; May 1 – Jul 31, 2026</span>`;
+
+  /* Quarter bars */
+  const maxBarVal = peak;
+  const bars = q.map(fq => {
+    const isPTD   = !!fq.ptd;
+    const isPeak  = fq.total === maxBarVal && !isPTD;
+    const dispVal = isPTD ? proj : fq.total;
+    const barW    = Math.round(dispVal / maxBarVal * 100);
+
+    let barInner;
+    if (isPTD) {
+      const solidPct = Math.round(latest.total / proj * 100);
+      barInner = `<div style="width:${barW}%;height:100%;display:flex">
+        <div style="width:${solidPct}%;background:#6366f1;flex-shrink:0"></div>
+        <div style="flex:1;background:repeating-linear-gradient(45deg,#a5b4fc,#a5b4fc 4px,#c7d2fe 4px,#c7d2fe 8px)"></div>
+      </div>`;
+    } else {
+      const bg = isPeak ? '#4338ca' : '#6366f1';
+      barInner = `<div style="width:${barW}%;height:100%;background:${bg};border-radius:0 3px 3px 0"></div>`;
+    }
+
+    const valLabel = isPTD
+      ? `${fmtM(proj)} proj`
+      : (isPeak ? `${fmtM(fq.total)} ★` : fmtM(fq.total));
+
+    return `<div class="fcast-bar-row">
+      <span class="fcast-bar-label">${fq.fq}</span>
+      <span class="fcast-bar-track">${barInner}</span>
+      <span class="fcast-bar-val">${valLabel}</span>
+    </div>`;
+  }).join('');
+
+  const quotaHTML = DATA.qPacing !== null
+    ? `<div class="fcast-stat-val">${DATA.qPacing}%</div><div class="fcast-stat-note">of quota</div>`
+    : `<div class="fcast-stat-val" style="color:#94a3b8">—</div><div class="fcast-stat-note">quota TBD</div>`;
+
+  document.getElementById('forecast-section').innerHTML = `
+    <div class="fcast-left">
+      <div class="fcast-hero-label">Q2 FY27 ACV IN · PTD</div>
+      <div class="fcast-hero-value">${fmtM(latest.total)}</div>
+      <div class="fcast-hero-sub">${DATA.qElapsed}% of quarter elapsed</div>
+      <div class="elapsed-bar-wrap">
+        <span class="elapsed-label">Q elapsed</span>
+        <span class="elapsed-track"><span class="elapsed-fill" style="width:${DATA.qElapsed}%"></span></span>
+        <span class="elapsed-pct">${DATA.qElapsed}%</span>
+      </div>
+      <div class="fcast-stats">
+        <div class="fcast-stat">
+          <div class="fcast-stat-label">Full-Q Projected</div>
+          <div class="fcast-stat-val">${fmtM(proj)}</div>
+          <div class="fcast-stat-note">PTD ÷ elapsed</div>
+        </div>
+        <div class="fcast-stat">
+          <div class="fcast-stat-label">vs Q1 FY27</div>
+          <div class="fcast-stat-val"><span class="${deltaCls(vsQ1Pct)}">${sign(vsQ1Pct)}${vsQ1Pct}%</span></div>
+          <div class="fcast-stat-note">${fmtM(prev.total)} prior</div>
+        </div>
+        <div class="fcast-stat">
+          <div class="fcast-stat-label">vs Peak (Q4)</div>
+          <div class="fcast-stat-val"><span class="${deltaCls(vsPeakPct)}">${sign(vsPeakPct)}${vsPeakPct}%</span></div>
+          <div class="fcast-stat-note">${fmtM(peak)} peak</div>
+        </div>
+        <div class="fcast-stat">
+          <div class="fcast-stat-label">Quota Pacing</div>
+          ${quotaHTML}
+        </div>
+      </div>
+      <div class="fcast-note">Striped bars = projected extension. Quota pacing pending data access.</div>
+    </div>
+    <div class="fcast-right">
+      <div class="fcast-right-title">4-Quarter ACV Trend · All Teams &nbsp;·&nbsp; ★ = peak quarter</div>
+      ${bars}
+    </div>`;
+}
+
+/* ── Territory Section ──────────────────────────────────── */
+function buildTerritorySection() {
+  const q = DATA.acvByQuarter;
+  const latest  = q[q.length - 1];  // Q2 PTD
+  const q1      = q[q.length - 2];  // Q1 FY27
+  const elapsed = DATA.qElapsed / 100;
+  const globalProj = Math.round(latest.total / elapsed);
+
+  const teams = [
+    { key: 'amerPaaS',  label: 'AMER PaaS',  color: '#4f46e5' },
+    { key: 'amerApps',  label: 'AMER Apps',  color: '#7c3aed' },
+    { key: 'intl',      label: 'INTL',       color: '#0ea5e9' },
+    { key: 'japan',     label: 'Japan',      color: '#e11d48' },
+    { key: 'scaleOps',  label: 'Scale Ops',  color: '#10b981' },
+    { key: 'stp',       label: 'STP',        color: '#f59e0b' },
+    { key: 'launch',    label: 'Launch',     color: '#06b6d4' },
+    { key: 'bd',        label: 'BD',         color: '#8b5cf6' }
+  ];
+
+  const cards = teams.map(t => {
+    const ptd     = latest[t.key];
+    const proj    = Math.round(ptd / elapsed);
+    const q1val   = q1[t.key];
+    const pct     = Math.round((proj - q1val) / q1val * 100);
+    const dcls    = deltaCls(pct);
+    const share   = Math.round(proj / globalProj * 100);
+    const sparkVals = [ q[0][t.key], q[1][t.key], q[2][t.key], proj ];
+    const sMax = Math.max(...sparkVals);
+    const sparkBars = sparkVals.map((v, i) => {
+      const hPx = Math.max(3, Math.round(v / sMax * 26));
+      const opacity = i === 3 ? '0.9' : '0.4';
+      return `<div style="flex:1;height:${hPx}px;background:${t.color};border-radius:2px 2px 0 0;opacity:${opacity}"></div>`;
+    }).join('');
+
+    return `<div class="region-card" style="border-top-color:${t.color}">
+      <div class="rc-name">${t.label}</div>
+      <div class="rc-ptd">${fmtM(ptd)}</div>
+      <div class="rc-ptd-sub">PTD · ${DATA.qElapsed}% elapsed</div>
+      <div class="rc-divider"></div>
+      <div class="rc-proj">${fmtM(proj)} projected</div>
+      <div class="rc-delta ${dcls}">${sign(pct)}${pct}% vs Q1</div>
+      <div class="rc-share">${share}% of global Q2</div>
+      <div class="rc-spark">${sparkBars}</div>
+      <div class="rc-spark-labels">
+        <div class="rc-spark-lbl">Q3</div>
+        <div class="rc-spark-lbl">Q4</div>
+        <div class="rc-spark-lbl">Q1</div>
+        <div class="rc-spark-lbl">Q2</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('territory-section').innerHTML = `
+    <div class="section-hd" style="margin-top:0">
+      <div class="section-title">Take-Off Team Performance <span class="section-sub">· Q2 FY27 PTD vs prior quarters · bright bar = current Q</span></div>
+    </div>
+    <div class="territory-grid">${cards}</div>`;
+}
+
+/* ── Enhanced Territory: stacked chart + QoQ table ─────── */
+function buildEnhancedTerritory() {
+  const q = DATA.acvByQuarter;
+  const elapsed = DATA.qElapsed / 100;
+
+  const teams = [
+    { key: 'amerPaaS',  label: 'AMER PaaS',  color: '#4f46e5' },
+    { key: 'amerApps',  label: 'AMER Apps',  color: '#7c3aed' },
+    { key: 'intl',      label: 'INTL',       color: '#0ea5e9' },
+    { key: 'japan',     label: 'Japan',      color: '#e11d48' },
+    { key: 'scaleOps',  label: 'Scale Ops',  color: '#10b981' },
+    { key: 'stp',       label: 'STP',        color: '#f59e0b' },
+    { key: 'launch',    label: 'Launch',     color: '#06b6d4' },
+    { key: 'bd',        label: 'BD',         color: '#8b5cf6' }
+  ];
+
+  // Build 4 quarters; project current PTD quarter
+  const quarters = q.map(qtr => {
+    if (qtr.ptd) {
+      const teamVals = {};
+      let total = 0;
+      teams.forEach(t => {
+        const proj = Math.round(qtr[t.key] / elapsed);
+        teamVals[t.key] = proj;
+        total += proj;
+      });
+      return { fq: qtr.fq + ' (proj)', total, ...teamVals, isProj: true };
+    }
+    const teamVals = {};
+    teams.forEach(t => { teamVals[t.key] = qtr[t.key]; });
+    return { fq: qtr.fq, total: qtr.total, ...teamVals, isProj: false };
+  });
+
+  const maxTotal = Math.max(...quarters.map(x => x.total));
+
+  // ── Stacked bar chart ──
+  const bars = quarters.map(qtr => {
+    const barH = Math.round(qtr.total / maxTotal * 140);
+    const segs = teams.map(t => {
+      const h = Math.round(qtr[t.key] / maxTotal * 140);
+      return `<div class="trend-seg" style="height:${h}px;background:${t.color};${qtr.isProj ? 'opacity:0.65;' : ''}" title="${t.label}: ${fmtM(qtr[t.key])}"></div>`;
+    }).join('');
+    return `<div class="trend-qgrp">
+      <div class="trend-qtotal">${fmtM(qtr.total)}</div>
+      <div class="trend-stack" style="height:${barH}px">${segs}</div>
+      <div class="trend-qlabel">${qtr.fq}</div>
+    </div>`;
+  }).join('');
+
+  const legend = teams.map(t =>
+    `<div class="trend-legend-item"><div class="trend-legend-dot" style="background:${t.color}"></div>${t.label}</div>`
+  ).join('');
+
+  // ── QoQ growth table ──
+  const headerCells = quarters.map((qtr, i) => {
+    const label = i === 0 ? qtr.fq : qtr.fq;
+    const cls = qtr.isProj ? ' style="color:#4f46e5"' : '';
+    return `<th${cls}>${label}</th>`;
+  }).join('');
+
+  const teamRows = teams.map(t => {
+    const vals = quarters.map(qtr => qtr[t.key]);
+    const cells = vals.map((v, i) => {
+      if (i === 0) return `<td>${fmtM(v)}</td>`;
+      const pct = Math.round((v - vals[i - 1]) / vals[i - 1] * 100);
+      const dcls = pct >= 10 ? 'color:#059669' : pct <= -10 ? 'color:#e11d48' : 'color:#64748b';
+      const projCls = quarters[i].isProj ? 'ptd-val' : '';
+      return `<td class="${projCls}"><div style="display:flex;align-items:baseline;gap:5px;justify-content:flex-end">${fmtM(v)}<small style="${dcls};font-size:11px">${sign(pct)}${pct}%</small></div></td>`;
+    }).join('');
+    return `<tr>
+      <td><div class="team-name-cell"><div class="team-dot" style="background:${t.color}"></div>${t.label}</div></td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  const totalRow = quarters.map((qtr, i) => {
+    if (i === 0) return `<td>${fmtM(qtr.total)}</td>`;
+    const pct = Math.round((qtr.total - quarters[i - 1].total) / quarters[i - 1].total * 100);
+    const dcls = pct >= 0 ? 'color:#059669' : 'color:#e11d48';
+    return `<td><div style="display:flex;align-items:baseline;gap:5px;justify-content:flex-end">${fmtM(qtr.total)}<small style="${dcls};font-size:11px">${sign(pct)}${pct}%</small></div></td>`;
+  }).join('');
+
+  document.getElementById('territory-enhanced').innerHTML = `
+    <div class="section-hd" style="margin-top:24px">
+      <div class="section-title">4-Quarter ACV Trend by Team <span class="section-sub">· stacked · proj = PTD ÷ ${DATA.qElapsed}% elapsed</span></div>
+    </div>
+    <div class="trend-wrap">
+      <div class="trend-chart-bars">${bars}</div>
+      <div class="trend-legend">${legend}</div>
+    </div>
+    <div class="section-hd" style="margin-top:28px">
+      <div class="section-title">Quarter-over-Quarter ACV by Team <span class="section-sub">· % = QoQ delta</span></div>
+    </div>
+    <div class="qoq-wrap">
+      <table class="qoq-table">
+        <thead><tr><th>Team</th>${headerCells}</tr></thead>
+        <tbody>${teamRows}</tbody>
+        <tfoot><tr><td><div class="team-name-cell">Total</div></td>${totalRow}</tr></tfoot>
+      </table>
+    </div>`;
+}
+
+/* ── Table render ───────────────────────────────────────── */
+function renderTable() {
+  let segs = [...DATA.segments];
+
+  if (activeFilter !== 'all') {
+    segs = segs.filter(s => tier(s.score) === activeFilter);
+  }
+
+  segs.sort((a, b) => {
+    if (sortCol === 'tier') {
+      const t = { critical: 0, watch: 1, healthy: 2 };
+      return sortDir * (t[tier(a.score)] - t[tier(b.score)]);
+    }
+    if (sortCol === 'name') return sortDir * a.name.localeCompare(b.name);
+    return sortDir * (a[sortCol] - b[sortCol]);
+  });
+
+  const tbody = document.getElementById('tbl-body');
+  if (!segs.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No segments match this filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = segs.map(s => {
+    const t = tier(s.score);
+    const riskPct = Math.round(s.atRisk * 100);
+    const rCls = s.atRisk >= 0.75 ? 'rh' : s.atRisk >= 0.45 ? 'rm' : 'rl';
+    const reversal = (s.nnaov12 > 0 && s.nnaov6 < 0)
+      ? '<span class="rflag">⚠ 6mo ↓</span>' : '';
+    return `<tr class="${t}">
+      <td>${tierBadge(t)}</td>
+      <td><span class="seg-name">${s.name}</span></td>
+      <td>
+        <div class="score-wrap">
+          <span class="score-num">${s.score.toFixed(1)}</span>
+          <span class="score-track"><span class="score-fill" style="width:${Math.round(s.score)}%"></span></span>
+        </div>
+      </td>
+      <td><span class="${nCls(s.nnaov12)}">${fmtNNAOV(s.nnaov12)}</span>${reversal}</td>
+      <td><span class="${nCls(s.nnaov6)}">${fmtNNAOV(s.nnaov6)}</span></td>
+      <td style="color:#64748b">${fmtAOV(s.aov)}</td>
+      <td style="color:#334155">${s.partners.toLocaleString()}</td>
+      <td>
+        <div class="risk-wrap ${rCls}">
+          <span class="risk-num">${riskPct}%</span>
+          <span class="risk-track"><span class="risk-fill" style="width:${riskPct}%"></span></span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Sort ───────────────────────────────────────────────── */
+document.querySelectorAll('thead th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (col === sortCol) { sortDir *= -1; }
+    else { sortCol = col; sortDir = 1; }
+    document.querySelectorAll('thead th').forEach(h => {
+      h.classList.remove('sorted');
+      h.querySelector('.si').textContent = '';
+    });
+    th.classList.add('sorted');
+    th.querySelector('.si').textContent = sortDir === 1 ? '▲' : '▼';
+    renderTable();
+  });
+});
+
+/* ── Filter ─────────────────────────────────────────────── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  });
+});
+
+/* ── Tab switching ──────────────────────────────────────── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  });
+});
+
+/* ── CFQ Forecast ───────────────────────────────────────── */
+function fmtMcfq(v) {
+  if (v === null || v === undefined) return '<span class="cfq-null">—</span>';
+  const abs = Math.abs(v);
+  let s;
+  if (abs >= 1e6)      s = '$' + (abs / 1e6).toFixed(1) + 'M';
+  else if (abs >= 1e3) s = '$' + Math.round(abs / 1e3) + 'K';
+  else                 s = '$' + Math.round(abs);
+  return s;
+}
+function fmtDelta(v) {
+  if (v === null || v === undefined) return '<span class="cfq-null">—</span>';
+  if (v === 0) return '<span class="cfq-delta-zero">—</span>';
+  const abs = Math.abs(v);
+  const s = abs >= 1e6 ? '$' + (abs/1e6).toFixed(1) + 'M' : abs >= 1e3 ? '$' + Math.round(abs/1e3) + 'K' : '$' + Math.round(abs);
+  return `<span class="${v > 0 ? 'cfq-delta-pos' : 'cfq-delta-neg'}">${v > 0 ? '+' : '-'}${s}</span>`;
+}
+function cfqPctBar(numerator, denominator) {
+  if (!denominator || numerator === null) return '<span class="cfq-null">—</span>';
+  const pct = Math.round(numerator / denominator * 100);
+  const color = pct >= 100 ? '#10b981' : pct >= 80 ? '#f59e0b' : '#ef4444';
+  return `<div class="cfq-pct-bar-wrap">
+    <div class="cfq-pct-bar-track"><div class="cfq-pct-bar-fill" style="width:${Math.min(pct,100)}%;background:${color}"></div></div>
+    <span class="cfq-pct-val" style="color:${color}">${pct}%</span>
+  </div>`;
+}
+function toggleCFQSubs(teamKey) {
+  const rows = document.querySelectorAll(`.cfq-sub-${teamKey}`);
+  const icon = document.getElementById(`cfq-icon-${teamKey}`);
+  const visible = rows[0] && rows[0].style.display !== 'none';
+  rows.forEach(r => r.style.display = visible ? 'none' : '');
+  if (icon) icon.style.transform = visible ? '' : 'rotate(90deg)';
+}
+function buildCFQForecast() {
+  const d = DATA.cfqForecast;
+  document.getElementById('cfq-snapped-date').textContent = d.snappedDate;
+
+  const pctFc     = Math.round(d.totalFc     / d.totalTarget * 100);
+  const pctCommit = Math.round(d.totalCommit / d.totalTarget * 100);
+  const pctBC     = Math.round(d.totalBC     / d.totalTarget * 100);
+  document.getElementById('cfq-summary').innerHTML = `
+    <div class="cfq-sum-card">
+      <div class="cfq-sum-label">Total Target</div>
+      <div class="cfq-sum-value">${fmtM(d.totalTarget)}</div>
+      <div class="cfq-sum-sub">Quota teams · Q2 FY27</div>
+    </div>
+    <div class="cfq-sum-card">
+      <div class="cfq-sum-label">Forecast</div>
+      <div class="cfq-sum-value" style="color:#4f46e5">${fmtM(d.totalFc)}</div>
+      <div class="cfq-sum-sub">${pctFc}% of target</div>
+    </div>
+    <div class="cfq-sum-card">
+      <div class="cfq-sum-label">Commit</div>
+      <div class="cfq-sum-value" style="color:#7c3aed">${fmtM(d.totalCommit)}</div>
+      <div class="cfq-sum-sub">${pctCommit}% of target</div>
+    </div>
+    <div class="cfq-sum-card">
+      <div class="cfq-sum-label">Best Case</div>
+      <div class="cfq-sum-value" style="color:#0ea5e9">${fmtM(d.totalBC)}</div>
+      <div class="cfq-sum-sub">${pctBC}% of target</div>
+    </div>`;
+
+  const rows = d.teams.map(t => {
+    const hasTarget = t.target !== null;
+    const teamRow = `<tr class="cfq-team-row" onclick="toggleCFQSubs('${t.key}')">
+      <td><div class="cfq-team-name">
+        <span class="cfq-dot" style="background:${t.color}"></span>
+        ${t.label}
+        <span class="cfq-expand-icon" id="cfq-icon-${t.key}">▶</span>
+      </div></td>
+      <td>${fmtMcfq(t.fc)}</td>
+      <td>${fmtMcfq(t.commit)}</td>
+      <td>${fmtMcfq(t.bc)}</td>
+      <td>${hasTarget ? fmtMcfq(t.target) : '<span class="cfq-null">—</span>'}</td>
+      <td>${hasTarget ? cfqPctBar(t.fc, t.target) : '<span style="font-size:11px;color:#94a3b8">no quota</span>'}</td>
+      <td style="color:#4f46e5;font-weight:600">${fmtMcfq(t.ptd)}</td>
+      <td>${fmtDelta(t.fcDelta)}</td>
+    </tr>`;
+    const subRows = t.subs.map(s => `<tr class="cfq-sub-row cfq-sub-${t.key}" style="display:none">
+      <td>${s.label}</td>
+      <td>${fmtMcfq(s.fc)}</td>
+      <td>${fmtMcfq(s.commit)}</td>
+      <td>${fmtMcfq(s.bc)}</td>
+      <td>${s.target !== null ? fmtMcfq(s.target) : '<span class="cfq-null">—</span>'}</td>
+      <td>${s.target !== null ? cfqPctBar(s.fc, s.target) : '<span class="cfq-null">—</span>'}</td>
+      <td style="color:#4f46e5">${fmtMcfq(s.ptd)}</td>
+      <td>${fmtDelta(s.fcDelta)}</td>
+    </tr>`).join('');
+    return teamRow + subRows;
+  }).join('');
+
+  document.getElementById('cfq-content').innerHTML = `
+    <table class="cfq-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;min-width:150px">Team</th>
+          <th>Forecast</th>
+          <th>Commit</th>
+          <th>Best Case</th>
+          <th>Target</th>
+          <th>% to Target</th>
+          <th>PTD Actuals</th>
+          <th>WoW Δ Fc</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr>
+          <td>Quota Teams Total</td>
+          <td>${fmtM(d.totalFc)}</td>
+          <td>${fmtM(d.totalCommit)}</td>
+          <td>${fmtM(d.totalBC)}</td>
+          <td>${fmtM(d.totalTarget)}</td>
+          <td>${cfqPctBar(d.totalFc, d.totalTarget)}</td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>`;
+}
+
+/* ── Init ───────────────────────────────────────────────── */
+buildForecastSection();
+buildTerritorySection();
+buildEnhancedTerritory();
+buildCFQForecast();
+renderTable();
+</script>
+</body>
+</html>
