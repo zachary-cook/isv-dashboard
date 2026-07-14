@@ -387,15 +387,15 @@
      ═══════════════════════════════════════════════════════════════ -->
 <script id="isv-data-block">
 const DATA = {
-  lastUpdated: "July 13, 2026 · 9:51 AM CT",
-  qElapsed: 80,
+  lastUpdated: "July 14, 2026 · 12:00 CT",
+  qElapsed: 81,
   qPacing: null,
-  acvIN: 28674876,
+  acvIN: 28871013,
   acvByQuarter: [
     { fq: "Q3 FY26", total: 55448161, amerPaaS: 16036873, amerApps: 25974100, intl: 6901759, japan: 1354895, scaleOps: 2946082, stp: 1841646, launch: 378195, bd: 14610 },
     { fq: "Q4 FY26", total: 64863446, amerPaaS: 23691985, amerApps: 20785494, intl: 11151776, japan: 1859759, scaleOps: 3283444, stp: 2417373, launch: 1605851, bd: 67765 },
     { fq: "Q1 FY27", total: 41604197, amerPaaS: 14448594, amerApps: 13963425, intl: 5540377, japan: 2480358, scaleOps: 2082874, stp: 1448729, launch: 901862, bd: 737978 },
-    { fq: "Q2 FY27", total: 28674876, amerPaaS: 10521257, amerApps: 8873842, intl: 4516189, japan: 1471100, scaleOps: 1372621, stp: 892984, launch: 518795, bd: 508088, ptd: true }
+    { fq: "Q2 FY27", total: 28871013, amerPaaS: 10556029, amerApps: 8989369, intl: 4542308, japan: 1486805, scaleOps: 1372803, stp: 892984, launch: 522626, bd: 508088, ptd: true }
   ],
   totalNNAOV12mo: 46655747,
   totalPartners: 1978,
@@ -422,76 +422,7 @@ const DATA = {
     { name: "JAPAN", score: 72.4, nnaov12: 2935012, nnaov6: 2007262, aov: 26070736, partners: 149, atRisk: 0.53 },
     { name: "STP", score: 79.8, nnaov12: 3866008, nnaov6: 1020371, aov: 20285065, partners: 11, atRisk: 0.82 },
     { name: "SCALE OPS JP", score: 100.0, nnaov12: 3820, nnaov6: 0, aov: 11725, partners: 2, atRisk: 0.50 }
-  ],
-  cfqForecast: {
-    snappedDate: "July 13, 2026",
-    totalTarget: 36481630,
-    totalFc:     36222743,
-    totalCommit: 29769171,
-    totalBC:     45967415,
-    teams: [
-      { key: "amerPaaS", label: "AMER PaaS", color: "#4f46e5",
-        fc: 14639643, commit: 12520386, bc: 17708417, target: 14927304, ptd: 4973809, fcDelta: 55500,
-        subs: [
-          { label: "Horizontal",     fc: 4510887, commit: 4025124, bc: 5532247, target: 5058104, ptd: 1695446, fcDelta: 55500 },
-          { label: "Reg Industries", fc: 7156928, commit: 6175434, bc: 8589170, target: 7218200, ptd: 2159488, fcDelta: 0 },
-          { label: "AMER Key",       fc: 2971828, commit: 2319828, bc: 3587000, target: 2651000, ptd: 1118875, fcDelta: 0 }
-        ]
-      },
-      { key: "amerApps", label: "AMER Apps", color: "#7c3aed",
-        fc: 14454601, commit: 11310544, bc: 18684998, target: 13722902, ptd: 4335824, fcDelta: -16908,
-        subs: [
-          { label: "Strategic & Svc", fc: 7971600, commit: 6815500, bc: 9975500,  target: 9362481, ptd: 2744475, fcDelta: 40360 },
-          { label: "Sales Apps",      fc: 3908884, commit: 3036627, bc: 4770813,  target: 3140630, ptd: 1093680, fcDelta: -57000 },
-          { label: "Platform & Dig",  fc: 2574117, commit: 1458417, bc: 3938685,  target: 1219791, ptd: 497669,  fcDelta: -268 }
-        ]
-      },
-      { key: "intl", label: "INTL", color: "#0ea5e9",
-        fc: 6228499, commit: 5238241, bc: 8574000, target: 6771903, ptd: 2125898, fcDelta: -31056,
-        subs: [
-          { label: "Apps", fc: 3268500, commit: 2812000, bc: 4348000, target: 2954380, ptd: 987403,  fcDelta: 7000 },
-          { label: "PaaS", fc: 2959999, commit: 2426241, bc: 4226000, target: 3817523, ptd: 1138495, fcDelta: -38056 }
-        ]
-      },
-      { key: "stp", label: "STP", color: "#f59e0b",
-        fc: 900000, commit: 700000, bc: 1000000, target: 1059521, ptd: 218353, fcDelta: 0,
-        subs: [
-          { label: "STP", fc: 900000, commit: 700000, bc: 1000000, target: 1059521, ptd: 218353, fcDelta: 0 }
-        ]
-      },
-      { key: "japan", label: "Japan", color: "#e11d48",
-        fc: null, commit: null, bc: null, target: null, ptd: 641945, fcDelta: null,
-        subs: [
-          { label: "JAPAN", fc: null, commit: null, bc: null, target: null, ptd: 641945, fcDelta: null }
-        ]
-      },
-      { key: "scaleOps", label: "Scale Ops", color: "#10b981",
-        fc: 95968, commit: 72254, bc: 126326, target: null, ptd: 608184, fcDelta: 0,
-        subs: [
-          { label: "In Market", fc: 95968, commit: 72254, bc: 126326, target: null, ptd: 512791, fcDelta: 0 },
-          { label: "AMER",      fc: null,  commit: null,  bc: null,   target: null, ptd: 52002,  fcDelta: null },
-          { label: "EMEA",      fc: null,  commit: null,  bc: null,   target: null, ptd: 29944,  fcDelta: null },
-          { label: "APAC",      fc: null,  commit: null,  bc: null,   target: null, ptd: 11727,  fcDelta: null },
-          { label: "OTHER",     fc: null,  commit: null,  bc: null,   target: null, ptd: 1720,   fcDelta: null }
-        ]
-      },
-      { key: "launch", label: "Launch", color: "#06b6d4",
-        fc: 81000, commit: 71000, bc: 185000, target: null, ptd: 197258, fcDelta: 0,
-        subs: [
-          { label: "AMER Launch", fc: 71000, commit: 71000, bc: 160000, target: null, ptd: 134571, fcDelta: 0 },
-          { label: "INTL Launch", fc: 10000, commit: null,  bc: 25000,  target: null, ptd: 62687,  fcDelta: 0 }
-        ]
-      },
-      { key: "bd", label: "BD", color: "#8b5cf6",
-        fc: 2178571, commit: 328571, bc: 3631691, target: null, ptd: 272802, fcDelta: 33635,
-        subs: [
-          { label: "AMER BD",   fc: 1621571, commit: 328571, bc: 2209691, target: null, ptd: 269703, fcDelta: 33635 },
-          { label: "Data & AI", fc: 557000,  commit: 0,      bc: 1422000, target: null, ptd: 0,      fcDelta: 0 },
-          { label: "INTL BD",   fc: null,    commit: null,   bc: null,    target: null, ptd: 3099,   fcDelta: null }
-        ]
-      }
-    ]
-  }
+  ]
 };
 </script>
 <!-- ═══════════════════════════════════════ END DATA BLOCK ══════ -->
